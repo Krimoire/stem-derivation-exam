@@ -5,7 +5,7 @@
 直接提供教材即可出题。需要保存、检查或复用题包时，按 [输出格式](SKILL.md) 准备学生卷 `questions.json` 和解析 `solutions.json`。以下命令从仓库根目录运行，使用 Python 3.10+ 标准库。`D` 为题包目录，`M` 为材料文件。
 
 ```bash
-S=.agents/skills/stem-derivation-exam
+S=.  # 在技能根目录执行；其他位置请指定技能路径
 D=.temp/round1
 M=.temp/lesson.txt
 python3 "$S/scripts/merge_pack.py" "$D/questions.json" "$D/solutions.json" "$D/pack.json" --source-material "$M"
@@ -28,6 +28,14 @@ python3 "$S/scripts/coverage_plan.py" "$D/plan.json" "$D/pack.json" --review "$D
 使用上述 `--review` 命令。每条记录另给 `question_sha256`（题面字符串 UTF-8 原样摘要）、`reason`、布尔值 `correct`（数学物理）、`supported`（依据及等级）、`solvable`（完整可解）、`teaching`（有教学价值）、`dependency`（跨章承重，非跨章填 false）、`variation`（变式为真须给 `new_obligation`）、`duplicate`（重复时给 `duplicate_of` 题号）。`core_map` 将核心编号映射到本题已核准的素材内判断，例如 `{"K1":"J1"}`；未通过填 `{}`。脚本核对题面摘要和声明一致性，不能替代重解和语义判断。
 
 硬指标及重复率在整批候选上核算，跨章只统计声称跨章的题；有效题为通过全部复核且有独立教学价值的题。只用有效题计变式和核心覆盖。未达项在 `explanations` 按指标名填 `{"cause":"原因","supplement":"建议补充的材料"}`。`N/A` 不参与达标判断。`admitted` 是可用题号；原始题包状态仍为草稿。
+
+用户提供范例题用于难度校准、或要求按专题广覆盖时，可用[规划器与完整输入示例](references/task-and-coverage.md#参考题难度校准)。规划文件放在题目工作目录，`target_judgments` 必须来自独立阅读素材建立的清单；`candidates` 只是拟议题槽，不是已验证题。每个指纹步骤含抽象 `operation`、输入/输出判断 ID 与成立条件。运行：
+
+```bash
+python3 "$S/scripts/plan_practice.py" "$D/practice-plan.json" --output "$D/practice-plan-result.json"
+```
+
+规划器只按覆盖增益、范例难度距离、覆盖轴分布和共享子链提示排序。可把此前候选的签名放入 `prior_signatures`。共享步骤不会自动判重复，也不会自动宣告题目正确；只在完整解法可照搬且没有新增独立判断时，由审核者标实质重复。未覆盖判断附带原因和建议补充项。
 
 复杂变换或修订可另建 `audit.json`，运行通用检查器：
 

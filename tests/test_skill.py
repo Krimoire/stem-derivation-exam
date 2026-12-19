@@ -21,6 +21,58 @@ def run(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 class SkillTests(unittest.TestCase):
+    def test_topic_planner_prioritizes_coverage_and_reports_shared_subchains(self):
+        with tempfile.TemporaryDirectory() as directory:
+            plan=Path(directory)/'plan.json'
+            output=Path(directory)/'result.json'
+            profile={'modeling_steps':2,'free_parameters':1,'branching':2,'proof_burden':2,'transfer_distance':1}
+            def slot(name, ids, axis, actions, levels=profile):
+                steps = [dict(operation=op, input_judgments=[], output_judgments=[j], conditions=[])
+                         for op,j in actions]
+                return dict(slot_id=name, task_type='derive', judgments=ids, coverage_axis=axis,
+                            difficulty_profile=levels, derivation_signature={'steps':steps})
+            shared = [('build','a'), ('reduce','b')]
+            document = dict(schema='stem-derivation/practice-plan/v1', question_budget=2,
+                            topic=dict(id='topic', description='relations', allowed_prerequisites=[]),
+                            reference_profile=profile, max_axis_distance=0,
+                            target_judgments={j:dict(description=j,axis=j) for j in 'abcde'},
+                            candidates=[slot('base',['a','b'],'a',shared),
+                                        slot('branch',['b','c'],'c',shared+[('test','c')]),
+                                        slot('hard',['d'],'d',[('link','d')],dict(profile,branching=3))])
+            plan.write_text(json.dumps(document))
+            cli = [str(SCRIPTS/'plan_practice.py'), str(plan)]
+            result=run(*cli,'--output',str(output))
+            self.assertEqual(result.returncode,0,result.stderr)
+            report=json.loads(output.read_text())
+            self.assertEqual(report['covered_judgments'], ['a','b','c'])
+            self.assertEqual([g['reason'] for g in report['gaps']], ['difficulty','no_slot'])
+            second = report['selected'][1]
+            self.assertEqual(second['new_judgments'], ['c'])
+            self.assertEqual(second['shared_subchains'][0]['with'], 'base')
+            self.assertEqual(second['shared_subchains'][0]['shared_steps'], 2)
+            self.assertNotIn('duplicate', second)
+            self.assertEqual(run(*cli,'--output',str(output)).returncode,2)
+
+            def solve():
+                plan.write_text(json.dumps(document))
+                return json.loads(run(*cli).stdout)
+            document.update(max_axis_distance=1, question_budget=3)
+            self.assertIn('hard', solve()['excluded_by_difficulty'])
+            document['allow_harder'] = True
+            self.assertIn('d', solve()['covered_judgments'])
+            document['candidates'][2]['difficulty_profile']['proof_burden'] = 3
+            self.assertIn('hard', solve()['excluded_by_difficulty'])
+            del document['reference_profile']
+            document['question_budget'] = 1
+            document['prior_signatures'] = [dict(id='prior', derivation_signature=
+                slot('old',['a'],'a',[shared[0],('split','e'), shared[1]])['derivation_signature'])]
+            report = solve()
+            self.assertEqual(report['selected'][0]['shared_subchains'][0]['shared_steps'], 1)
+            self.assertEqual(report['gaps'][0]['reason'], 'budget')
+            document['target_judgments']['a']['description'] = ''
+            plan.write_text(json.dumps(document))
+            self.assertNotEqual(run(*cli).returncode,0)
+
     def test_derivation_audit_requires_validity_and_rechecks_revision_closure(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'audit.json'
