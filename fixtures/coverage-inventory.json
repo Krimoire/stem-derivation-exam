@@ -1,0 +1,32 @@
+{
+  "nodes": [
+    {"id": "work", "priority": 5, "label": "电场做功"},
+    {"id": "kinetic", "priority": 5, "label": "动能变化"},
+    {"id": "speed", "priority": 5, "label": "速度"},
+    {"id": "radius", "priority": 4, "label": "轨道半径"},
+    {"id": "period", "priority": 4, "label": "周期"}
+  ],
+  "edges": [
+    {"id": "work-to-kinetic", "priority": 5},
+    {"id": "kinetic-to-speed", "priority": 5},
+    {"id": "speed-to-radius", "priority": 4},
+    {"id": "radius-to-period", "priority": 3}
+  ],
+  "operations": [
+    {"id": "derive", "priority": 5},
+    {"id": "replace_subchain", "priority": 5},
+    {"id": "inverse", "priority": 4},
+    {"id": "error_diagnosis", "priority": 4},
+    {"id": "information_sufficiency", "priority": 4},
+    {"id": "measurement_design", "priority": 3},
+    {"id": "compose", "priority": 3}
+  ],
+  "families": ["energy-to-speed", "speed-to-radius", "period-invariance", "two-measurement-elimination"],
+  "chapters": ["电场→磁场", "磁场→圆周运动"],
+  "task_slots": [
+    {"task_type": "error_diagnosis", "operation": "error_diagnosis", "priority": 4},
+    {"task_type": "information_sufficiency", "operation": "information_sufficiency", "priority": 4},
+    {"task_type": "measurement_design", "operation": "measurement_design", "priority": 3}
+  ],
+  "notes": ["不能把换数字题计为结构覆盖", "支持等级按必要新增前提逐项判断"]
+}

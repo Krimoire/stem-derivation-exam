@@ -1,0 +1,25 @@
+{
+  "graph_id": "electric-to-magnetic-with-initial-energy",
+  "target_nodes": ["kinetic", "speed"],
+  "replacement": {
+    "evidence": ["M1"],
+    "nodes": [
+      {"id": "initial-energy", "kind": "parameter", "chapter": "电场", "inputs": [], "outputs": [{"name": "K0", "type": "energy", "unit": "J"}], "relation": "K0", "assumptions": ["K0>=0"], "evidence": ["M1"]},
+      {"id": "kinetic-variant", "kind": "equation", "chapter": "电场", "inputs": [{"name": "W", "type": "energy", "unit": "J"}, {"name": "K0", "type": "energy", "unit": "J"}], "outputs": [{"name": "K1", "type": "energy", "unit": "J"}], "relation": "K1=K0+W", "assumptions": ["经典力学"], "evidence": ["M1"]},
+      {"id": "speed-variant", "kind": "equation", "chapter": "电场", "inputs": [{"name": "K1", "type": "energy", "unit": "J"}, {"name": "m", "type": "mass", "unit": "kg"}], "outputs": [{"name": "v", "type": "speed", "unit": "m/s"}], "relation": "v=sqrt(2K1/m)", "assumptions": ["K1>=0", "m>0"], "evidence": ["M1"]}
+    ],
+    "edges": [
+      {"from": "initial-energy", "to": "kinetic-variant", "kind": "feeds", "from_port": "K0", "to_port": "K0"},
+      {"from": "kinetic-variant", "to": "speed-variant", "kind": "derives", "from_port": "K1", "to_port": "K1"}
+    ]
+  },
+  "input_bindings": [
+    {"old_to": "kinetic", "old_port": "W", "new_to": "kinetic-variant", "new_port": "W"},
+    {"old_to": "speed", "old_port": "m", "new_to": "speed-variant", "new_port": "m"}
+  ],
+  "output_bindings": [
+    {"old_from": "speed", "old_port": "v", "new_from": "speed-variant", "new_port": "v"}
+  ],
+  "new_obligations": ["从动能增量重新求速度，而不是相加速率"],
+  "recovery_condition": "K0=0"
+}

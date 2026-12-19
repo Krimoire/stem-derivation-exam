@@ -1,0 +1,30 @@
+{
+  "schema": "stem-derivation/graph/v1",
+  "graph_id": "electric-to-magnetic",
+  "subject": "physics",
+  "evidence": ["M1", "M2", "M3"],
+  "nodes": [
+    {"id": "charge", "kind": "parameter", "chapter": "电场", "inputs": [], "outputs": [{"name": "q", "type": "charge", "unit": "C"}], "relation": "q", "assumptions": [], "evidence": ["M1"]},
+    {"id": "mass", "kind": "parameter", "chapter": "圆周运动", "inputs": [], "outputs": [{"name": "m", "type": "mass", "unit": "kg"}], "relation": "m", "assumptions": [], "evidence": ["M1"]},
+    {"id": "voltage", "kind": "parameter", "chapter": "电场", "inputs": [], "outputs": [{"name": "U", "type": "potential_difference", "unit": "V"}], "relation": "U", "assumptions": [], "evidence": ["M1"]},
+    {"id": "field", "kind": "parameter", "chapter": "磁场", "inputs": [], "outputs": [{"name": "B", "type": "magnetic_field", "unit": "T"}], "relation": "B", "assumptions": [], "evidence": ["M2"]},
+    {"id": "work", "kind": "equation", "chapter": "电场", "inputs": [{"name": "q", "type": "charge", "unit": "C"}, {"name": "U", "type": "potential_difference", "unit": "V"}], "outputs": [{"name": "W", "type": "energy", "unit": "J"}], "relation": "W=qU", "assumptions": ["电势差定义适用"], "evidence": ["M1"]},
+    {"id": "kinetic", "kind": "equation", "chapter": "电场", "inputs": [{"name": "W", "type": "energy", "unit": "J"}], "outputs": [{"name": "K1", "type": "energy", "unit": "J"}], "relation": "K1=W", "assumptions": ["经典力学", "静止出发"], "evidence": ["M1"]},
+    {"id": "speed", "kind": "equation", "chapter": "电场", "inputs": [{"name": "K1", "type": "energy", "unit": "J"}, {"name": "m", "type": "mass", "unit": "kg"}], "outputs": [{"name": "v", "type": "speed", "unit": "m/s"}], "relation": "v=sqrt(2K1/m)", "assumptions": ["K1>=0", "m>0"], "evidence": ["M1"]},
+    {"id": "radius", "kind": "equation", "chapter": "磁场", "inputs": [{"name": "m", "type": "mass", "unit": "kg"}, {"name": "v", "type": "speed", "unit": "m/s"}, {"name": "q", "type": "charge", "unit": "C"}, {"name": "B", "type": "magnetic_field", "unit": "T"}], "outputs": [{"name": "R", "type": "length", "unit": "m"}], "relation": "R=mv/(qB)", "assumptions": ["垂直入射", "匀强磁场", "q>0", "B>0"], "evidence": ["M2"]},
+    {"id": "period", "kind": "equation", "chapter": "圆周运动", "inputs": [{"name": "R", "type": "length", "unit": "m"}, {"name": "v", "type": "speed", "unit": "m/s"}], "outputs": [{"name": "T", "type": "time", "unit": "s"}], "relation": "T=2*pi*R/v", "assumptions": ["匀速圆周运动", "v>0"], "evidence": ["M3"]}
+  ],
+  "edges": [
+    {"from": "charge", "to": "work", "kind": "feeds", "from_port": "q", "to_port": "q"},
+    {"from": "voltage", "to": "work", "kind": "feeds", "from_port": "U", "to_port": "U"},
+    {"from": "work", "to": "kinetic", "kind": "derives", "from_port": "W", "to_port": "W"},
+    {"from": "kinetic", "to": "speed", "kind": "derives", "from_port": "K1", "to_port": "K1"},
+    {"from": "mass", "to": "speed", "kind": "feeds", "from_port": "m", "to_port": "m"},
+    {"from": "mass", "to": "radius", "kind": "feeds", "from_port": "m", "to_port": "m"},
+    {"from": "speed", "to": "radius", "kind": "feeds", "from_port": "v", "to_port": "v"},
+    {"from": "charge", "to": "radius", "kind": "feeds", "from_port": "q", "to_port": "q"},
+    {"from": "field", "to": "radius", "kind": "feeds", "from_port": "B", "to_port": "B"},
+    {"from": "radius", "to": "period", "kind": "derives", "from_port": "R", "to_port": "R"},
+    {"from": "speed", "to": "period", "kind": "feeds", "from_port": "v", "to_port": "v"}
+  ]
+}
