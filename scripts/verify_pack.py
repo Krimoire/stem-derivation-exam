@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA = "stem-derivation/pack/v1"
-WORKSPACE_ROOT = Path(__file__).resolve().parents[4]
+SKILL_ROOT = Path(__file__).resolve().parent.parent
 TASK_TYPES = {
     "derive",
     "condition_change",
@@ -115,7 +115,7 @@ def validate_source_material(pack: dict[str, Any]) -> list[str]:
     if not isinstance(source, str) or not source:
         return ["source_material must name the exact material file used by the pack"]
     source_path = Path(source)
-    candidates = [source_path] if source_path.is_absolute() else [Path.cwd() / source_path, WORKSPACE_ROOT / source_path]
+    candidates = [source_path] if source_path.is_absolute() else [Path.cwd() / source_path, SKILL_ROOT / source_path]
     for path in candidates:
         if path.is_file():
             with path.open('rb') as handle:

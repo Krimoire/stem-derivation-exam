@@ -21,6 +21,20 @@ def run(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 class SkillTests(unittest.TestCase):
+    def test_relative_material_from_unrelated_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pack = Path(directory) / 'pack.json'
+            def errors(source):
+                pack.write_text(json.dumps({'source_material': source}), encoding='utf-8')
+                result = subprocess.run([sys.executable, str(SCRIPTS / 'verify_pack.py'), str(pack)],
+                                        cwd=directory, text=True, capture_output=True)
+                return json.loads(result.stdout)['errors']
+
+            material = 'fixtures/source-material/particle-acceleration.md'
+            self.assertFalse(any('source_material' in e for e in errors(material)))
+            self.assertTrue(any('source_material' in e for e in errors('missing.txt')))
+            (Path(directory) / 'local.txt').write_text('lesson', encoding='utf-8')
+            self.assertFalse(any('source_material' in e for e in errors('local.txt')))
     def test_graph_fixture_validates(self) -> None:
         result = run(str(SCRIPTS / "chain_ops.py"), "validate", str(GRAPH))
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
