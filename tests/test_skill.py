@@ -21,6 +21,47 @@ def run(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 class SkillTests(unittest.TestCase):
+    def test_derivation_audit_requires_validity_and_rechecks_revision_closure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'audit.json'
+            transforms = [{
+                'step_id':'divide-equation-7', 'operation':'divide',
+                'original_domain':['real'], 'transformed_domain':['nonzero real'],
+                'validity_conditions':['x != 0'], 'excluded_cases':['x=0'],
+                'endpoint_mapping':['zero is excluded; check separately'],
+                'proof_obligations':['equivalence'],
+                'proofs':{'equivalence':'multiply both sides by the nonzero divisor'}
+            }]
+            steps = [{'id':'premise', 'depends_on':[]},
+                     {'id':'claim', 'depends_on':['premise']},
+                     {'id':'rubric', 'depends_on':['claim']},
+                     {'id':'other', 'depends_on':[]}]
+            revision = dict(revision_id='R1', steps=steps, direct_changes=['premise'],
+                            affected_downstream=['claim','rubric'], upstream_evidence=['E1'],
+                            recomputed=['premise','claim','rubric'], updated_decisions=['E1'])
+
+            def check(expected=None, transform=None, **changes):
+                path.write_text(json.dumps({'transforms':[{**transforms[0], **(transform or {})}],
+                                            'revisions':[{**revision, **changes}]}))
+                result = run(str(SCRIPTS/'audit_derivations.py'), str(path))
+                report = json.loads(result.stdout)
+                self.assertEqual(result.returncode, int(expected is not None), report)
+                self.assertEqual(report['valid'], expected is None)
+                if expected:
+                    self.assertIn(expected, ' '.join(report['errors']))
+
+            check()
+            for key in ('validity_conditions','endpoint_mapping','proofs'):
+                check(key, transform={key:[]})
+            check('rubric', recomputed=['premise','claim'])
+            check('rubric', affected_downstream=['claim'], recomputed=['premise','claim'])
+            check('unknown dependencies', steps=steps[1:])
+            check('unknown step', direct_changes=['unknown'])
+            check('cycle', steps=[dict(steps[0], depends_on=['rubric']), *steps[1:]])
+            check('duplicate', steps=steps + steps[:1])
+            check('E1', updated_decisions=[])
+            check('direct_changes', direct_changes=[{}])
+
     def test_relative_material_from_unrelated_directory(self):
         with tempfile.TemporaryDirectory() as directory:
             pack = Path(directory) / 'pack.json'

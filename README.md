@@ -29,6 +29,14 @@ python3 "$S/scripts/coverage_plan.py" "$D/plan.json" "$D/pack.json" --review "$D
 
 硬指标及重复率在整批候选上核算，跨章只统计声称跨章的题；有效题为通过全部复核且有独立教学价值的题。只用有效题计变式和核心覆盖。未达项在 `explanations` 按指标名填 `{"cause":"原因","supplement":"建议补充的材料"}`。`N/A` 不参与达标判断。`admitted` 是可用题号；原始题包状态仍为草稿。
 
+复杂变换或修订可另建 `audit.json`，运行通用检查器：
+
+```bash
+python3 "$S/scripts/audit_derivations.py" "$D/audit.json"
+```
+
+它校验变换定义域、条件、排除分支、端点、每条证明义务的说明，以及步骤依赖闭包中所有受影响结论/评分是否已复算。它不证明填写的依据正确。普通短题按 [验证清单](references/verification.md) 人工记录即可。
+
 [推导图工具](references/chain-schema.md)使用示例：
 
 ```bash
