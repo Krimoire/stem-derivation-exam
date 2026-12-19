@@ -1,24 +1,33 @@
 # stem-derivation-exam
 
-使用示例：根据这两节教材，最多出 6 道题。优先考推导中间步骤和跨章节应用，题面与解析分开列出。若材料不足，指出缺少的前提。
+先保留教材原文，再整理或复用配套复习材料。默认交付复习材料、学生卷、解析与评分点；复习材料讲一般原理，不泄露本套题答案。教师版附必要知识支撑表，逐小问映射材料出处/先修，必要知识支撑率要求 100%；原素材覆盖与补充知识覆盖分开统计。
 
-直接提供教材即可出题。需要保存、检查或复用题包时，按 [输出格式](SKILL.md) 准备学生卷 `questions.json` 和解析 `solutions.json`。以下命令从仓库根目录运行，使用 Python 3.10+ 标准库。`D` 为题包目录，`M` 为材料文件。
+默认文件为 `00-复习材料.md`（先修、条件、公式、思路与误区）、`01-习题.md`（学生卷）、`02-解析.md`（推导、评分点、常见错误和支撑表）。已有练习保留旧名和链接。教材和整理稿分开长期保存，不随草稿清理；原文缺失的补编稿不冒充原稿。
+
+默认受控补充：缺少定义、公式推导或基础技巧时直接补讲；相邻知识能用原先修讲清时，在“补充知识”中注明来源与适用条件；需要全新理论体系或大量先修时，只列为后续建议。严格按教材或考纲时不引入新知识。已有原理的推导可展开，但不能通过改写复习稿把新增知识变成原教材内容。
+
+出题前分列原素材核心与补充目标。教师版按“小问｜评分动作｜必要知识｜复习稿节号或先修｜学生需推导的部分”逐项核对，支撑率为有依据的必要步骤数 / 全部必要步骤数。缺一步就补教或退回。各类覆盖率分别用实际考到且审核通过的独立判断数 / 该类目标数，零分母为 `N/A`。原教材缺失时不推算其覆盖率。支撑表和补充覆盖手工核验，不由结构脚本自动评分。
+
+### 可选结构化题包
+
+按 [输出格式](SKILL.md) 准备 `questions.json` 和 `solutions.json`。以下 Bash 示例使用 Python 3.10+ 标准库。`D` 为题包目录，`M` 指向出题依据，补充条目另引复习稿章节。
 
 ```bash
 S=.  # 在技能根目录执行；其他位置请指定技能路径
 D=.temp/round1
 M=.temp/lesson.txt
-python3 "$S/scripts/merge_pack.py" "$D/questions.json" "$D/solutions.json" "$D/pack.json" --source-material "$M"
-python3 "$S/scripts/verify_pack.py" "$D/pack.json"
+scope=()  # 基础卷或严格模式；使用已审核的受控补充时改为 scope=(--allow-extensions)
+python3 "$S/scripts/merge_pack.py" "$D/questions.json" "$D/solutions.json" "$D/pack.json" --source-material "$M" "${scope[@]}"
+python3 "$S/scripts/verify_pack.py" "$D/pack.json" "${scope[@]}"
 ```
 
-合并不会覆盖已有题包。默认仅使用教材内依据。仅当用户明确允许时，调用方在合并、校验、统计三条命令上都加 `--allow-extensions`。两份输入均不得写 `allow_extensions`；合并器记录调用范围，后续命令检查是否一致。请用实际要求的范围重新执行检查，题包和先前的校验报告都不能授权扩展。新增的实体规律即使写在题面也应标为扩展。结构检查不验证数学正确性。计划文件 `plan.json` 写 `{}` 即使用题包中的判断清单；还可指定 `nodes/edges/operations/families/chapters` 目标和 `task_slots` 选题需求。例如 `requires` 为 `{"judgments":["J1"]}` 时，只有覆盖 J1 才移除此需求。详见[覆盖约定](references/task-and-coverage.md)。
+合并不覆盖已有题包。新增知识即使已补教，依赖它的判断仍标 `extension`，不放进原素材 `quality.core`；能由原素材推得的公式展开仍是 `derivable`。两份输入均不得写 `allow_extensions`。仅当题包使用已核准的补充知识时，调用方在合并、校验和覆盖三步一致传 `--allow-extensions`；纯基础卷与严格模式不传。未讲清或未获支持的内容不得放行。结构检查不验证数学正确性。计划文件 `plan.json` 写 `{}` 即使用题包中的判断清单；还可指定 `nodes/edges/operations/families/chapters` 目标和 `task_slots` 选题需求。例如 `requires` 为 `{"judgments":["J1"]}` 时，只有覆盖 J1 才移除此需求。详见[覆盖约定](references/task-and-coverage.md)。
 
 第一条命令按题包声明找缺口。如果已有逐题复核记录，可用第二条按实际考到的判断重新统计。`review.json` 按题号记录，例如 `{"Q1":{"decision":"revise","content_decision":"pass","metadata_decision":"revise","reason":"解法成立但证据 ID 错误","repair_scope":["evidence"],"accepted_delta":{"judgments":["J1"]}}}`。`content_decision` 和 `metadata_decision` 可分别记录内容与证据质量；只有总体 `decision` 为 `pass` 的题才按 `accepted_delta` 计正式覆盖，该范围必须是题目声明的子集。`revise`、`reject` 和未审题不计入已复核覆盖。按判断筛除扩展项；混合题可保留独立成立的素材内判断。退回时查看 `suggested_task_slots` 中的原题号、理由和待补判断。欠定题在 `identifiability_check` 内提供结构化反例；判断通过 `evidence_id` 数组引用本题证据。结构检查核对引用和反例形式，仍需对照原文、回代计算。
 
 ```bash
-python3 "$S/scripts/coverage_plan.py" "$D/plan.json" "$D/pack.json"
-python3 "$S/scripts/coverage_plan.py" "$D/plan.json" "$D/pack.json" --review "$D/review.json"
+python3 "$S/scripts/coverage_plan.py" "$D/plan.json" "$D/pack.json" "${scope[@]}"
+python3 "$S/scripts/coverage_plan.py" "$D/plan.json" "$D/pack.json" --review "$D/review.json" "${scope[@]}"
 ```
 
 ### 质量报告
