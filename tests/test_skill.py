@@ -398,6 +398,7 @@ class SkillTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 quality(pack, {'q':{**v,**change}}, config)
         row['task_type'] = 'cross_chapter'
+        v['dependency'] = False
         with self.assertRaises(ValueError):
             quality(pack, {'q':v}, config)
         v['dependency'] = True
@@ -445,6 +446,10 @@ class SkillTests(unittest.TestCase):
                      'correct':True,'supported':False,'solvable':True,'teaching':True,'dependency':False,
                      'variation':False,'duplicate':False,'decision':'reject','core_map':{},'accepted_delta':{'judgments':[]}}}
         result=quality({'candidates':[row]},review,{'core':{},'explanations':{'supported':{'cause':'outside domain','supplement':'provide valid domain'}}})
+        self.assertEqual(result['hard']['dependency']['value'],'N/A')
+        review['q']['dependency'] = False
+        review['q'].pop('dependency')
+        self.assertEqual(quality({'candidates':[row]},review,{'core':{},'explanations':{'supported':{'cause':'outside domain','supplement':'provide valid domain'}}})['hard']['dependency']['value'],'N/A')
         self.assertEqual(result['admitted'],[])
         self.assertIn('supported',result['gaps'])
 

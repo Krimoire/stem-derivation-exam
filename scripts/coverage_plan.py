@@ -130,8 +130,8 @@ def quality(pack, review, config):
     ids = {r['task_id'] for r in rows}
     if set(review) != ids or len(ids) != len(rows):
         raise ValueError('quality requires one review per question')
-    axes = ('correct', 'supported', 'solvable', 'teaching', 'variation', 'duplicate', 'dependency')
-    counts = dict.fromkeys(axes, 0)
+    axes = ('correct', 'supported', 'solvable', 'teaching', 'variation', 'duplicate')
+    counts = dict.fromkeys((*axes, 'dependency'), 0)
     admitted, covered, cross = [], set(), 0
     for row in rows:
         tid = row['task_id']
@@ -140,12 +140,18 @@ def quality(pack, review, config):
             raise ValueError(f'{tid}: review and prompt mismatch')
         if any(type(v.get(k)) is not bool for k in axes) or not text(v.get('reason')):
             raise ValueError(f'{tid}: incomplete quality review')
+        claimed = row['task_type'] == 'cross_chapter' or bool(row['coverage_delta']['chapters'])
+        if claimed and type(v.get('dependency')) is not bool:
+            raise ValueError(f'{tid}: cross-chapter claim needs dependency review')
+        if not claimed and 'dependency' in v and v['dependency'] is not False:
+            raise ValueError(f'{tid}: non-cross-chapter item cannot pass dependency review')
         mapping = v['core_map']
         if not isinstance(mapping, dict) or not mapping.keys() <= core.keys():
             raise ValueError(f'{tid}: invalid core mapping')
         if any(j not in row.get('judgment_support', {}) for j in mapping.values()):
             raise ValueError(f'{tid}: core mapping cites unknown judgment_support')
         claimed = row['task_type'] == 'cross_chapter' or bool(row['coverage_delta']['chapters'])
+        v.setdefault('dependency', False)
         cross += claimed
         if claimed and v['dependency']:
             counts['dependency'] += 1
