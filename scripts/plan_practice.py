@@ -78,7 +78,7 @@ def _overlaps(signature, comparisons):
     return matches
 
 
-def _combination(value: Any, label: str, judgments: set[str]) -> dict[str, Any] | None:
+def _combination(value: Any, label: str, judgments: set[str], slot_judgments: set[str]) -> dict[str, Any] | None:
     if value is None:
         return None
     row = _object(value, label)
@@ -97,6 +97,9 @@ def _combination(value: Any, label: str, judgments: set[str]) -> dict[str, Any] 
         unknown = (set(source) | set(target)) - judgments
         if unknown:
             raise ValueError(f"{label}.necessary_dependencies[{i}] has unknown judgments {sorted(unknown)}")
+        undeclared = (set(source) | set(target)) - slot_judgments
+        if undeclared:
+            raise ValueError(f"{label}.necessary_dependencies[{i}] references judgments not declared by this slot: {sorted(undeclared)}")
         key = (tuple(source), tuple(target))
         if key in seen:
             raise ValueError(f"{label}.necessary_dependencies[{i}] duplicates a dependency")
@@ -183,7 +186,7 @@ def plan(document: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(f"{slot_id}: unknown target judgments {sorted(unknown)}")
         profile = _profile(row.get('difficulty_profile'), f'{slot_id}.difficulty_profile') if target or 'difficulty_profile' in row else None
         signature = _signature(row.get('derivation_signature'), f'{slot_id}.derivation_signature')
-        composition = _combination(row.get('composition'), f'{slot_id}.composition', set(judgments))
+        composition = _combination(row.get('composition'), f'{slot_id}.composition', set(judgments), set(covered))
         calculation_load = _calculation_load(row.get('calculation_load'), f'{slot_id}.calculation_load')
         axis = row.get('coverage_axis')
         if axis not in {judgments[j]['axis'] for j in covered}:

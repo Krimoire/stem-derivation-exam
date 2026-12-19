@@ -54,7 +54,33 @@
 
 `priority` 是正整数，默认 1。可选 `prior_signatures` 各含 `id` 和同格式 `derivation_signature`，只提供对照，不代表考点已经覆盖。不设 `reference_profile` 时可省略各槽 `difficulty_profile`。工具按加权新增判断、空白轴、难度距离和重合度依次择优。`shared_subchains` 给最长连续共享段的位置（从 1 起）和相对短链的比例，仅作人工对照；不会自动认定语义相同或直接删题。例中 B 可独立覆盖两项，故不再为填满预算选 A。
 
-可选 `composition` 与 `calculation_load` 字段见上面的“横向组合与计算负担记录”；它们只记录候选声明。手算负担不参与推理难度距离，必要依赖须另经逐题删除测试和独立复核。
+### 横向组合与计算负担记录
+
+规划候选槽可选以下两项；它们只是作者侧计划记录，不是数学正确性、独立覆盖或组合必要性的证明。
+
+```json
+{
+  "composition": {
+    "patterns": ["serial", "parallel_merge", "joint_constraints", "branch_impact", "competition", "cross_model", "cross_chapter"],
+    "necessary_dependencies": [{
+      "source_judgments": ["J1"],
+      "target_judgments": ["J3"],
+      "removal_test": true,
+      "without_source": "去掉 J1 后失去的关系/信息",
+      "path_when_removed": "删除后是否仍有其他合法解法"
+    }],
+    "cognitive_operations": ["compute", "derive", "choose_model", "compare", "diagnose", "prove", "construct_counterexample", "interpret", "design"]
+  },
+  "calculation_load": {
+    "scalar_operations": 8,
+    "vector_width": 1,
+    "matrix_multiply_sizes": 0,
+    "decimal_precision_digits": 0
+  }
+}
+```
+
+`source_judgments` 和 `target_judgments` 必须属于该候选槽自己的 `judgments`，不能挂接别题的判断。`removal_test` 只说明作者是否做过删除测试；工具会检查字段和引用范围，不会证明删除后真的无解或组合真的承重。手算负担不参与推理难度距离、覆盖率或通过率，须按实际最短解法另审。
 
 ## 支持等级
 

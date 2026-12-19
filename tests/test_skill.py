@@ -51,6 +51,16 @@ class SkillTests(unittest.TestCase):
         bad['candidates'][0]['calculation_load']['scalar_operations']=-1
         with self.assertRaisesRegex(ValueError,'non-negative'):
             planner_plan(bad)
+        bad=json.loads(json.dumps(document))
+        # J4 is valid globally, but Q1 did not declare it as one of its judgments.
+        bad['target_judgments']['J4']={'description':'another question only','axis':'other'}
+        bad['candidates'][0]['composition']['necessary_dependencies'][0]['source_judgments']=['J4']
+        with self.assertRaisesRegex(ValueError,'not declared by this slot'):
+            planner_plan(bad)
+        bad=json.loads(json.dumps(document))
+        del bad['candidates'][0]['composition']['necessary_dependencies'][0]['removal_test']
+        with self.assertRaisesRegex(ValueError,'removal_test'):
+            planner_plan(bad)
 
     def test_topic_planner_prioritizes_coverage_and_reports_shared_subchains(self):
         with tempfile.TemporaryDirectory() as directory:
