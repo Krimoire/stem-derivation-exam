@@ -54,6 +54,8 @@
 
 `priority` 是正整数，默认 1。可选 `prior_signatures` 各含 `id` 和同格式 `derivation_signature`，只提供对照，不代表考点已经覆盖。不设 `reference_profile` 时可省略各槽 `difficulty_profile`。工具按加权新增判断、空白轴、难度距离和重合度依次择优。`shared_subchains` 给最长连续共享段的位置（从 1 起）和相对短链的比例，仅作人工对照；不会自动认定语义相同或直接删题。例中 B 可独立覆盖两项，故不再为填满预算选 A。
 
+可选 `composition` 与 `calculation_load` 字段见上面的“横向组合与计算负担记录”；它们只记录候选声明。手算负担不参与推理难度距离，必要依赖须另经逐题删除测试和独立复核。
+
 ## 支持等级
 
 每条前提单独记录：

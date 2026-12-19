@@ -21,6 +21,37 @@ def run(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 class SkillTests(unittest.TestCase):
+    def test_topic_planner_records_composition_and_calculation_load(self):
+        from scripts.plan_practice import plan as planner_plan, SCHEMA
+        profile={'modeling_steps':1,'free_parameters':1,'branching':1,'proof_burden':1,'transfer_distance':1}
+        document={'schema':SCHEMA,'topic':{'id':'t','description':'topic','allowed_prerequisites':[]},
+                  'question_budget':1,'target_judgments':{
+                      'J1':{'description':'first relation','axis':'model'},
+                      'J2':{'description':'second relation','axis':'model'},
+                      'J3':{'description':'combined conclusion','axis':'synthesis'}},
+                  'candidates':[{'slot_id':'Q1','task_type':'cross_chapter','judgments':['J1','J2','J3'],
+                     'coverage_axis':'synthesis','difficulty_profile':profile,
+                     'derivation_signature':{'steps':[{'operation':'combine','input_judgments':['J1','J2'],'output_judgments':['J3'],'conditions':['both necessary']}]},
+                     'composition':{'patterns':['parallel_merge','cross_chapter'],
+                       'necessary_dependencies':[{'source_judgments':['J1'],'target_judgments':['J3'],'removal_test':True,'without_source':'one required input absent','path_when_removed':'no valid solution'}],
+                       'cognitive_operations':['choose_model','derive','compare']},
+                     'calculation_load':{'scalar_operations':8,'vector_width':1,'matrix_multiply_sizes':0,'decimal_precision_digits':0}}]}
+        result=planner_plan(document)
+        self.assertEqual(result['selected'][0]['composition']['patterns'],['parallel_merge','cross_chapter'])
+        self.assertEqual(result['selected'][0]['calculation_load']['scalar_operations'],8)
+        bad=json.loads(json.dumps(document))
+        bad['candidates'][0]['composition']['necessary_dependencies'][0]['path_when_removed']=''
+        with self.assertRaisesRegex(ValueError,'path_when_removed'):
+            planner_plan(bad)
+        bad=json.loads(json.dumps(document))
+        bad['candidates'][0]['composition']['necessary_dependencies'][0]['source_judgments']=['UNKNOWN']
+        with self.assertRaisesRegex(ValueError,'unknown judgments'):
+            planner_plan(bad)
+        bad=json.loads(json.dumps(document))
+        bad['candidates'][0]['calculation_load']['scalar_operations']=-1
+        with self.assertRaisesRegex(ValueError,'non-negative'):
+            planner_plan(bad)
+
     def test_topic_planner_prioritizes_coverage_and_reports_shared_subchains(self):
         with tempfile.TemporaryDirectory() as directory:
             plan=Path(directory)/'plan.json'

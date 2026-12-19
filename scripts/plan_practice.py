@@ -14,6 +14,8 @@ SCHEMA = "stem-derivation/practice-plan/v1"
 DIFFICULTY_AXES = (
     "modeling_steps", "free_parameters", "branching", "proof_burden", "transfer_distance"
 )
+COMBINATION_PATTERNS = {"serial", "parallel_merge", "joint_constraints", "branch_impact", "competition", "cross_model", "cross_chapter"}
+COGNITIVE_OPERATIONS = {"compute", "derive", "choose_model", "compare", "diagnose", "prove", "construct_counterexample", "interpret", "design"}
 
 
 def _object(value: Any, label: str) -> dict[str, Any]:
@@ -76,6 +78,56 @@ def _overlaps(signature, comparisons):
     return matches
 
 
+def _combination(value: Any, label: str, judgments: set[str]) -> dict[str, Any] | None:
+    if value is None:
+        return None
+    row = _object(value, label)
+    patterns = _string_list(row.get("patterns"), f"{label}.patterns")
+    if set(patterns) - COMBINATION_PATTERNS:
+        raise ValueError(f"{label}.patterns contains unknown combination patterns")
+    dependencies = row.get("necessary_dependencies")
+    if not isinstance(dependencies, list) or not dependencies:
+        raise ValueError(f"{label}.necessary_dependencies must be a non-empty list")
+    normalized = []
+    seen = set()
+    for i, dep_raw in enumerate(dependencies):
+        dep = _object(dep_raw, f"{label}.necessary_dependencies[{i}]")
+        source = _string_list(dep.get("source_judgments"), f"{label}.necessary_dependencies[{i}].source_judgments")
+        target = _string_list(dep.get("target_judgments"), f"{label}.necessary_dependencies[{i}].target_judgments")
+        unknown = (set(source) | set(target)) - judgments
+        if unknown:
+            raise ValueError(f"{label}.necessary_dependencies[{i}] has unknown judgments {sorted(unknown)}")
+        key = (tuple(source), tuple(target))
+        if key in seen:
+            raise ValueError(f"{label}.necessary_dependencies[{i}] duplicates a dependency")
+        seen.add(key)
+        if type(dep.get("removal_test")) is not bool:
+            raise ValueError(f"{label}.necessary_dependencies[{i}].removal_test must be boolean")
+        if not _text(dep.get("without_source")):
+            raise ValueError(f"{label}.necessary_dependencies[{i}].without_source must explain what is lost")
+        if not _text(dep.get("path_when_removed")):
+            raise ValueError(f"{label}.necessary_dependencies[{i}].path_when_removed must describe whether another solution path remains")
+        normalized.append({"source_judgments": source, "target_judgments": target,
+                           "removal_test": dep["removal_test"], "without_source": dep["without_source"],
+                           "path_when_removed": dep["path_when_removed"]})
+    operations = _string_list(row.get("cognitive_operations"), f"{label}.cognitive_operations")
+    if set(operations) - COGNITIVE_OPERATIONS:
+        raise ValueError(f"{label}.cognitive_operations contains unknown operations")
+    return {"patterns": patterns, "necessary_dependencies": normalized,
+            "cognitive_operations": operations}
+
+
+def _calculation_load(value: Any, label: str) -> dict[str, int] | None:
+    if value is None:
+        return None
+    row = _object(value, label)
+    required = ("scalar_operations", "vector_width", "matrix_multiply_sizes", "decimal_precision_digits")
+    if set(row) != set(required):
+        raise ValueError(f"{label} must specify exactly {', '.join(required)}")
+    if any(type(row[key]) is not int or row[key] < 0 for key in required):
+        raise ValueError(f"{label} values must be non-negative integers")
+    return row
+
 def _distance(left: dict[str, int], right: dict[str, int]) -> int:
     return sum(abs(left[axis] - right[axis]) for axis in DIFFICULTY_AXES)
 
@@ -131,6 +183,8 @@ def plan(document: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(f"{slot_id}: unknown target judgments {sorted(unknown)}")
         profile = _profile(row.get('difficulty_profile'), f'{slot_id}.difficulty_profile') if target or 'difficulty_profile' in row else None
         signature = _signature(row.get('derivation_signature'), f'{slot_id}.derivation_signature')
+        composition = _combination(row.get('composition'), f'{slot_id}.composition', set(judgments))
+        calculation_load = _calculation_load(row.get('calculation_load'), f'{slot_id}.calculation_load')
         axis = row.get('coverage_axis')
         if axis not in {judgments[j]['axis'] for j in covered}:
             raise ValueError(f'{slot_id}: coverage_axis must match a claimed judgment')
@@ -142,7 +196,8 @@ def plan(document: dict[str, Any]) -> dict[str, Any]:
                 continue
         candidates.append({'slot_id':slot_id, 'task_type':row['task_type'], 'judgments':covered,
                            'distance': _distance(profile, target) if target else 0,
-                           'signature':signature, 'coverage_axis':axis})
+                           'signature':signature, 'coverage_axis':axis,
+                           'composition':composition, 'calculation_load':calculation_load})
 
     prior = document.get("prior_signatures", [])
     if not isinstance(prior, list):
@@ -178,7 +233,9 @@ def plan(document: dict[str, Any]) -> dict[str, Any]:
         selected.append({'slot_id':slot['slot_id'], 'task_type':slot['task_type'],
                          'coverage_axis':slot['coverage_axis'], 'new_judgments':sorted(new),
                          'difficulty_distance':slot['distance'] if target else None,
-                         'shared_subchains':matches})
+                         'shared_subchains':matches,
+                         'composition':slot['composition'],
+                         'calculation_load':slot['calculation_load']})
         comparisons.append((slot['slot_id'], slot['signature']))
         covered.update(new)
         used_axes.update(axes)
@@ -201,6 +258,7 @@ def plan(document: dict[str, Any]) -> dict[str, Any]:
             "uncovered_judgments": uncovered, "coverage_rate": len(covered) / len(judgments),
             "gaps": gaps,
             "notes": ["Selection is a planning hint, not a correctness or duplication verdict.",
+                      "Combination patterns, deletion tests, cognitive operations, and hand-calculation load are candidate declarations only; a human reviewer must verify actual necessity and feasibility.",
                       "Shared derivation steps are reported for human comparison; only a full reusable solution with no new judgment is a substantive duplicate."]}
 
 
