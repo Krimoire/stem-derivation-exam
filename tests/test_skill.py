@@ -150,6 +150,7 @@ class SkillTests(unittest.TestCase):
                 report = json.loads(result.stdout)
                 self.assertEqual(result.returncode, int(expected is not None), report)
                 self.assertEqual(report['valid'], expected is None)
+                self.assertEqual(report['mathematical_verification'], 'not_checked')
                 if expected:
                     self.assertIn(expected, ' '.join(report['errors']))
 
@@ -161,6 +162,12 @@ class SkillTests(unittest.TestCase):
                                ('extrema_checks','local_status')):
                 check(key, transform={field:[{**transforms[0][field][0], key:''}]})
             check('object_checks', transform={'object_checks':[]})
+            check('requirements', transform={'object_checks':[{'object':'prior kernel', 'requirements':[],
+                  'domain':'parameter space', 'verification':'check integral', 'conclusion':'not a density'}]})
+            check('available_sides', transform={'extrema_checks':[{**transforms[0]['extrema_checks'][0],
+                  'available_sides':''}]})
+            check('conclusion', transform={'degenerate_cases':[{**transforms[0]['degenerate_cases'][0],
+                  'conclusion':''}]})
             check('rubric', recomputed=['premise','claim'])
             check('rubric', affected_downstream=['claim'], recomputed=['premise','claim'])
             check('unknown dependencies', steps=steps[1:])
