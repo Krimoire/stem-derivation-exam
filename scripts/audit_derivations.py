@@ -70,6 +70,26 @@ def _transform(row):
     proofs = row.get('proofs')
     if not isinstance(proofs, dict) or proofs.keys() != claims or not all(map(_text, proofs.values())):
         raise ValueError('proofs: supply evidence for each proof_obligations entry')
+    record_specs = {
+        'object_checks': ('object', 'requirements', 'domain', 'verification', 'conclusion'),
+        'degenerate_cases': ('case', 'original_substitution', 'transformed_behavior', 'conclusion'),
+        'extrema_checks': ('candidate', 'domain_position', 'available_sides', 'value_comparison',
+                           'local_status', 'global_status'),
+    }
+    for field, required in record_specs.items():
+        if field not in row:
+            continue
+        records = row[field]
+        if not isinstance(records, list) or not records:
+            raise ValueError(f'{field}: expected a nonempty array when supplied')
+        for index, record in enumerate(records):
+            if not isinstance(record, dict):
+                raise ValueError(f'{field}[{index}]: expected an object')
+            for key in required:
+                value = record.get(key)
+                valid = (_ids(record, key) if key == 'requirements' else _text(value))
+                if not valid:
+                    raise ValueError(f'{field}[{index}].{key}: required')
 
 
 def validate(document):

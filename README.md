@@ -52,7 +52,7 @@ python3 "$S/scripts/plan_practice.py" "$D/practice-plan.json" --output "$D/pract
 python3 "$S/scripts/audit_derivations.py" "$D/audit.json"
 ```
 
-它校验变换定义域、条件、排除分支、端点、每条证明义务的说明，以及步骤依赖闭包中所有受影响结论/评分是否已复算。它不证明填写的依据正确。普通短题按 [验证清单](references/verification.md) 人工记录即可。
+它校验变换定义域、条件、排除分支、端点、每条证明义务的说明，以及步骤依赖闭包中所有受影响结论/评分是否已复算。变换相关的对象合法性、退化分支和极值比较可分别记在 `object_checks`、`degenerate_cases`、`extrema_checks`。脚本只校验记录结构，不证明填写的依据正确。普通短题按 [验证清单](references/verification.md) 人工记录即可。
 
 [推导图工具](references/chain-schema.md)使用示例：
 

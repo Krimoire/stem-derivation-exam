@@ -123,7 +123,17 @@ class SkillTests(unittest.TestCase):
                 'validity_conditions':['x != 0'], 'excluded_cases':['x=0'],
                 'endpoint_mapping':['zero is excluded; check separately'],
                 'proof_obligations':['equivalence'],
-                'proofs':{'equivalence':'multiply both sides by the nonzero divisor'}
+                'proofs':{'equivalence':'multiply both sides by the nonzero divisor'},
+                'object_checks':[{'object':'division by y','requirements':['y != 0'],
+                                  'domain':'real y except zero','verification':'check y=0 in the original equation',
+                                  'conclusion':'division is equivalent only when y is nonzero'}],
+                'degenerate_cases':[{'case':'y=0','original_substitution':'substitute in original equation',
+                                     'transformed_behavior':'division is unavailable',
+                                     'conclusion':'classify from the original equation'}],
+                'extrema_checks':[{'candidate':'left endpoint','domain_position':'left endpoint',
+                                   'available_sides':'right side only','value_comparison':'compare endpoint and right neighborhood',
+                                   'local_status':'classify by relative values in the domain',
+                                   'global_status':'compare with all other candidates'}]
             }]
             steps = [{'id':'premise', 'depends_on':[]},
                      {'id':'claim', 'depends_on':['premise']},
@@ -146,6 +156,11 @@ class SkillTests(unittest.TestCase):
             check()
             for key in ('validity_conditions','endpoint_mapping','proofs'):
                 check(key, transform={key:[]})
+            for field, key in (('object_checks','verification'),
+                               ('degenerate_cases','original_substitution'),
+                               ('extrema_checks','local_status')):
+                check(key, transform={field:[{**transforms[0][field][0], key:''}]})
+            check('object_checks', transform={'object_checks':[]})
             check('rubric', recomputed=['premise','claim'])
             check('rubric', affected_downstream=['claim'], recomputed=['premise','claim'])
             check('unknown dependencies', steps=steps[1:])

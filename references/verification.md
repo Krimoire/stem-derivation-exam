@@ -16,6 +16,12 @@
 
 按原式回代每个候选，不能只验变换后的式子。一对多的反解要保留各分支；偏序或方向变化时逐个标明开闭性与左右极限。若映射非单调，先分段再映射，逐段检查极端值与拼接点。
 
+## 数学对象、退化情形与极值
+
+- **对象合法性**：对每个用于建模或优化的对象，先写它的定义、定义域及必要性质，再逐项验证。密度函数尤其要检查非负与积分；若先验核不可归一化，标明它不是概率分布。只有另证似然与该核的乘积可归一化后，才称其归一化结果为后验；否则只能把它称为形式目标或惩罚目标。类似检查也适用于逆函数、变换后的参数、归一化向量及其他依定义成立的对象。
+- **退化点与对称性**：把零值、固定点、常量输入、秩下降和参数约束边界代入原对象及变换后对象。分别回答变换是否仍保持对象/函数不变、是否只是退化为恒等、以及参数是否仍可辨识。不能由“参数变换不再改变函数”推出对称性失效，也不能由函数不变推出参数唯一。
+- **端点极值**：候选点在内部时检查两侧邻域；在端点时只检查定义域内可达的一侧；在分段点或平台边缘时逐侧比较实际函数值、单侧极限和邻近函数值。局部极小/极大可以是非严格的，须按定义判断；不能只凭导数为零、单侧导数符号或平台名称下结论。全局性另比较所有分段、端点及未取到的极限。
+
 ## 材料、设问与评分对齐
 
 - 每道练习是否有配套的原始材料或复习稿，来源范围是否可追溯？原稿缺失时，不得把重编稿算成原教材。
@@ -45,11 +51,11 @@
 
 ## 可选：批量检查记录
 
-只在复杂推导或多轮修订时另存审计记录。`python3 scripts/audit_derivations.py audit.json` 校验下列结构；不改变题包格式。两数组至少一项非空。所有列表列不同的非空字符串（对象列表除外）；无排除分支用 `[]`，无端点写明原因。断言须与 `proofs` 的键一一对应。
+只在复杂推导或多轮修订时另存审计记录。`python3 scripts/audit_derivations.py audit.json` 校验下列结构；不改变题包格式。两数组至少一项非空。所有列表列不同的非空字符串（对象列表除外）；无排除分支用 `[]`，无端点写明原因。断言须与 `proofs` 的键一一对应。变换涉及对象合法性、退化情形或极值时，补充 `object_checks`、`degenerate_cases`、`extrema_checks`；脚本只查记录字段，不判断数学结论是否真实。
 
 ```json
 {
-  "transforms":[{"step_id":"T","operation":"任意非零除法","original_domain":["x,y为实数"],"transformed_domain":["x为实数且y非零"],"validity_conditions":["y不等于零"],"excluded_cases":["y等于零，代回原式单独判断"],"endpoint_mapping":["若区间端点被排除，核对单侧极限和端点值"],"proof_obligations":["变换的逆向成立"],"proofs":{"变换的逆向成立":"乘回同一非零y可恢复原式"}}],
+  "transforms":[{"step_id":"T","operation":"任意非零除法","original_domain":["x,y为实数"],"transformed_domain":["x为实数且y非零"],"validity_conditions":["y不等于零"],"excluded_cases":["y等于零，代回原式单独判断"],"endpoint_mapping":["若区间端点被排除，核对单侧极限和端点值"],"proof_obligations":["变换的逆向成立"],"proofs":{"变换的逆向成立":"乘回同一非零y可恢复原式"},"object_checks":[{"object":"除数 y","requirements":["y非零时除法有定义且等价变形成立"],"domain":"实数","verification":"显式代回 y=0 的原式","conclusion":"只在 y 非零时使用除法后的关系"}],"degenerate_cases":[{"case":"y=0","original_substitution":"将 y=0 代回原关系","transformed_behavior":"除法后的关系不可用","conclusion":"由原关系单独分类"}],"extrema_checks":[{"candidate":"区间左端点","domain_position":"左端点","available_sides":"定义域内仅右侧","value_comparison":"比较端点值与右邻域函数值","local_status":"按定义分类","global_status":"再与全域其他候选比较"}]}],
   "revisions":[{"revision_id":"R","steps":[{"id":"T","depends_on":[]},{"id":"claim","depends_on":["T"]},{"id":"rubric","depends_on":["claim"]}],"direct_changes":["T"],"affected_downstream":["claim","rubric"],"recomputed":["T","claim","rubric"],"upstream_evidence":["S1"],"updated_decisions":["S1"]}]
 }
 ```
