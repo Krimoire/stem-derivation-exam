@@ -1,5 +1,13 @@
 # stem-derivation-exam
 
+> 昔者，作者修机器学习于大学，苦无专门之复习资料与习题，唯抱课纲强记，惨遭期末滑铁卢。兢兢业业一学期，一朝梦碎转头空。
+>
+> 既败，乃回顾数十载求学之途。初则受业填鸭，徒事刷题，久而惘然。继而遍寻学法，冀获捷径，然涉猎虽广，未及深究，终若走马观花。又进而求诸底层原理与高层抽象，欲执一理以通万法。终乃悟：根基未固，径学高论不能自补其下；他人之解，亦不因闻之而尽为己有。于是复归习题，所求不在多，而在有意、有据、有质。
+>
+> 盖题目非为求量，实为试炼思维之场：学生须亲自推理，由反馈见基础之阙，辨其误解而正之，所思所学乃渐坚实。故曰：使思维于题目与实践中反复磨砺，乃学之捷径。作者本此志，与 GPT-6.3-Astra 共研此 skill，参校诸家出题之法，以 DeepSeek-V4.1-Flash-1214 屡试屡改，期使出题质优而费省，能示原理之适用、推理之链与边界，而不徒易数套式；且可移用于数理诸科。
+
+**适用范围**：本 skill 专为数理学科设计，侧重原理推演、变式训练与知识点融合，供自学时配合教材做习题补充；它不替代基础课程与教材。
+
 先保留教材原文，再整理或复用配套复习材料。默认交付复习材料、学生卷、解析与评分点；复习材料讲一般原理，不泄露本套题答案。教师版附必要知识支撑表，逐小问映射材料出处/先修，必要知识支撑率要求 100%；原素材覆盖与补充知识覆盖分开统计。
 
 默认文件为 `00-复习材料.md`（先修、条件、公式、思路与误区）、`01-习题.md`（学生卷）、`02-解析.md`（推导、评分点、常见错误和支撑表）。已有练习保留旧名和链接。教材和整理稿分开长期保存，不随草稿清理；原文缺失的补编稿不冒充原稿。
@@ -61,3 +69,13 @@ python3 "$S/scripts/chain_ops.py" validate "$S/fixtures/graphs/electric-to-magne
 python3 "$S/scripts/chain_ops.py" replace "$S/fixtures/graphs/electric-to-magnetic.json" "$S/fixtures/specs/initial-energy-replacement.json" "$D/variant.json"
 python3 -B -m unittest discover -s "$S/tests" -p test_skill.py
 ```
+
+### 参考来源
+
+本 skill 的若干设计取法于下列项目；仅列经原文核对且实际用于本项目者。它们是设计参考，并非运行时依赖。
+
+- [textbook-writer-skills](https://github.com/cabbage2000-lab/textbook-writer-skills)：参考 `SKILL.md`、`references/exercise-design.md` 与 `profiles/stem.md` 中的示范—引导—独立练习梯度、Bloom 认知层次及逐题验证。本文的变式推导、DAG 和覆盖规则为本项目自行扩展。
+- [university-teacher-skills](https://github.com/EtherealMingo/university-teacher-skills)：参考 `skills/quiz-generator/` 及其 `skills/ibook-skills/question-writing/` 底座中的概念优先级、题目设计与质量检查思路。
+- [dsh-exam-gen](https://github.com/hj178250/dsh-exam-gen)：参考专项练习与变式说明的组织方式；本项目未采用其题库或考试专用流程。
+
+上述目录名按原文核对记录 `S-261218-出题skill原文核对.md` 摘录。GitHub API 本次因 rate limit 未能复查实时树；链接指向项目仓库，若上游改名或迁移，请以其当前目录为准。
