@@ -50,14 +50,14 @@
 
 仓库自带一套样例，输入都在 `fixtures/`，无需另写 JSON。命令需在仓库根目录运行，依赖 Bash 与 Python 3.10+（仅标准库）。
 
-| 角色 | 文件 |
-| --- | --- |
-| 学生题面 | `fixtures/end-to-end/questions.json` |
-| 草稿解答、判断清单与评分点 | `fixtures/end-to-end/solutions.json` |
-| 覆盖与质量配置 | `fixtures/end-to-end/plan.json` |
-| 逐题复核记录 | `fixtures/end-to-end/review.json` |
-| 出题依据原文 | `fixtures/source-material/particle-acceleration.md` |
-| 预期结果对照 | `fixtures/end-to-end/expected.json` |
+| 角色                       | 文件                                                |
+| -------------------------- | --------------------------------------------------- |
+| 学生题面                   | `fixtures/end-to-end/questions.json`                |
+| 草稿解答、判断清单与评分点 | `fixtures/end-to-end/solutions.json`                |
+| 覆盖与质量配置             | `fixtures/end-to-end/plan.json`                     |
+| 逐题复核记录               | `fixtures/end-to-end/review.json`                   |
+| 出题依据原文               | `fixtures/source-material/particle-acceleration.md` |
+| 预期结果对照               | `fixtures/end-to-end/expected.json`                 |
 
 整段放在子 shell 中，任一步失败即中止并清理临时目录；输入只读，合并结果只写入临时目录，不污染工作树：
 
@@ -148,5 +148,3 @@ python3 -B -m unittest discover -s tests -p test_skill.py
 - [textbook-writer-skills](https://github.com/cabbage2000-lab/textbook-writer-skills)：参考 `SKILL.md`、`references/exercise-design.md` 与 `profiles/stem.md` 中的示范—引导—独立练习梯度、Bloom 认知层次及逐题验证。本文的变式推导、DAG 和覆盖规则为本项目自行扩展。
 - [university-teacher-skills](https://github.com/EtherealMingo/university-teacher-skills)：参考 `skills/quiz-generator/` 及其 `skills/ibook-skills/question-writing/` 底座中的概念优先级、题目设计与质量检查思路。
 - [dsh-exam-gen](https://github.com/hj178250/dsh-exam-gen)：参考专项练习与变式说明的组织方式；本项目未采用其题库或考试专用流程。
-
-上述目录名按原文核对记录 `S-261218-出题skill原文核对.md` 摘录。GitHub API 本次因 rate limit 未能复查实时树；链接指向项目仓库，若上游改名或迁移，请以其当前目录为准。
