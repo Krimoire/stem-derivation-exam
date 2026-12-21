@@ -1,0 +1,89 @@
+{
+  "Q1": {
+    "question_sha256": "69497fb08b3566460c332b8dff38e3eddaf2c75a55982eb32e524f4412013cdf",
+    "decision": "pass",
+    "content_decision": "pass",
+    "metadata_decision": "pass",
+    "reason": "由素材的 W=qU 与动能关系可独立推出速度，条件完整，覆盖判断 J1 与核心 K1 对齐。",
+    "correct": true,
+    "supported": true,
+    "solvable": true,
+    "teaching": true,
+    "dependency": false,
+    "variation": false,
+    "duplicate": false,
+    "core_map": {"K1": "J1"},
+    "accepted_delta": {
+      "judgments": ["J1"],
+      "nodes": ["work", "kinetic", "speed"],
+      "edges": ["work-to-kinetic", "kinetic-to-speed"],
+      "operations": ["derive"],
+      "families": ["energy-to-speed"],
+      "chapters": []
+    }
+  },
+  "Q2": {
+    "question_sha256": "3c5152b9d2ab648c3f2fa880d3aa83d51cc76bf918a9e29395d0676180e46a13",
+    "decision": "pass",
+    "content_decision": "pass",
+    "metadata_decision": "pass",
+    "reason": "将静止链替换为 K1=K0+qU 后重推速度，非零初动能与 K0=0 恢复情形处理正确，题面设问与评分一致，覆盖 J1、J2。",
+    "correct": true,
+    "supported": true,
+    "solvable": true,
+    "teaching": true,
+    "dependency": false,
+    "variation": true,
+    "new_obligation": "先由 K1=K0+qU 合成末动能，再由 K1=1/2 m v^2 求速度，不能把初速度与加速所得速度直接相加。",
+    "duplicate": false,
+    "core_map": {"K2": "J2"},
+    "accepted_delta": {
+      "judgments": ["J1", "J2"],
+      "nodes": ["kinetic", "speed"],
+      "edges": ["kinetic-to-speed"],
+      "operations": ["derive", "replace_subchain"],
+      "families": ["initial-energy-replacement"],
+      "chapters": []
+    }
+  },
+  "Q3": {
+    "question_sha256": "e912d534617fc7ffba20715c146439ac26300da40c89cb50de360b2efeaf4cf2",
+    "decision": "pass",
+    "content_decision": "pass",
+    "metadata_decision": "pass",
+    "reason": "电场加速输出的速度直接进入磁场半径关系，删去电场加速链后题面没有速度可用，跨章依赖承重。",
+    "correct": true,
+    "supported": true,
+    "solvable": true,
+    "teaching": true,
+    "dependency": true,
+    "variation": false,
+    "duplicate": false,
+    "core_map": {"K3": "J3"},
+    "accepted_delta": {
+      "judgments": ["J1", "J3"],
+      "nodes": ["work", "kinetic", "speed", "radius"],
+      "edges": ["work-to-kinetic", "kinetic-to-speed", "speed-to-radius"],
+      "operations": ["derive", "compose"],
+      "families": ["speed-to-radius"],
+      "chapters": ["电场→磁场"]
+    }
+  },
+  "Q4": {
+    "question_sha256": "535fd8dc5e6e53e2e8253088de01100653d5f7ceae83c7203e8cc94209cffad9",
+    "decision": "revise",
+    "content_decision": "pass",
+    "metadata_decision": "revise",
+    "reason": "周期结果 T=2πm/(qB) 与解答正确，但速度在 R/v 中约去，电场加速不是周期结论的必要输入。退回的是“电场→磁场”跨章依赖声明，不否定粒子经历电场加速和磁场偏转，也不否定其他跨章关联（如 Q3 的半径依赖）；需改记为不变量题并重报覆盖后再审。",
+    "repair_scope": ["dependency", "coverage_delta", "task_type"],
+    "correct": true,
+    "supported": true,
+    "solvable": true,
+    "teaching": true,
+    "dependency": false,
+    "variation": false,
+    "duplicate": false,
+    "core_map": {},
+    "accepted_delta": {"judgments": []}
+  }
+}

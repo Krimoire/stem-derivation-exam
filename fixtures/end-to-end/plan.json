@@ -1,0 +1,68 @@
+{
+  "judgments": [
+    {"id": "J1", "priority": 5, "label": "由电场做功与动能定理推出静止加速后的速度 v=sqrt(2qU/m)"},
+    {"id": "J2", "priority": 5, "label": "有初动能时先求 K1=K0+qU 再求 v，不能直接相加初速度与加速所得速度"},
+    {"id": "J3", "priority": 5, "label": "电场加速所得速度进入磁场半径关系 R=mv/(qB) 的真实跨章依赖"},
+    {"id": "J4", "priority": 4, "label": "由半径与周期关系推得 T=2πm/(qB)，识别周期与速度、电势差无关"}
+  ],
+  "nodes": [
+    {"id": "work", "priority": 5, "label": "电场做功"},
+    {"id": "kinetic", "priority": 5, "label": "动能变化"},
+    {"id": "speed", "priority": 5, "label": "速度"},
+    {"id": "radius", "priority": 4, "label": "轨道半径"},
+    {"id": "period", "priority": 3, "label": "周期"}
+  ],
+  "edges": [
+    {"id": "work-to-kinetic", "priority": 5},
+    {"id": "kinetic-to-speed", "priority": 5},
+    {"id": "speed-to-radius", "priority": 4},
+    {"id": "radius-to-period", "priority": 3}
+  ],
+  "operations": [
+    {"id": "derive", "priority": 5},
+    {"id": "replace_subchain", "priority": 5},
+    {"id": "compose", "priority": 4}
+  ],
+  "families": [
+    {"id": "energy-to-speed", "priority": 5},
+    {"id": "initial-energy-replacement", "priority": 5},
+    {"id": "speed-to-radius", "priority": 4},
+    {"id": "period-invariance", "priority": 3}
+  ],
+  "chapters": [
+    {"id": "电场→磁场", "priority": 5}
+  ],
+  "task_slots": [
+    {
+      "task_type": "invariance",
+      "operation": "invariance",
+      "priority": 4,
+      "requires": {"judgments": ["J4"]}
+    }
+  ],
+  "notes": [
+    "退回题 Q4 仅不计其电场→磁场跨章依赖声明与正式覆盖，不否定其他关联；缺口由 missing、suggested_task_slots 与 quality.gaps 共同报告。"
+  ],
+  "quality": {
+    "core": {
+      "K1": "由电场做功与动能定理求静止加速后的速度",
+      "K2": "有初动能时先合成动能再求速度",
+      "K3": "电场所得速度进入磁场半径关系的真实跨章依赖",
+      "K4": "由半径与周期关系识别周期与速度、电势差无关"
+    },
+    "explanations": {
+      "core_coverage": {
+        "cause": "Q4 被审核退回，其声明的 J4 不能计入正式覆盖，因此 K4 未被覆盖；K1、K2、K3 已由 Q1-Q3 覆盖。",
+        "supplement": "将 Q4 改记为考查周期不变量的题目并通过审核后覆盖 K4。"
+      },
+      "variation": {
+        "cause": "三题有效题 Q1-Q3 中只有 Q2 是条件变式，有效变式占比 1/3 低于 0.4 目标。",
+        "supplement": "补充一道改变上游条件或子链并带来新推理义务的变式题，并给出完整恢复条件。"
+      },
+      "dependency": {
+        "cause": "两道声称跨章的候选中，Q3 的速度进入半径关系真实承重；Q4 的周期在 R/v 中约去速度，电场加速不是周期结论的输入。退回的是 Q4 的电场→磁场跨章依赖声明，不否定粒子经历电场与磁场或其他关联（如半径）。",
+        "supplement": "将 Q4 改记为不变量题并撤销其电场→磁场跨章承重声明；其他跨章判断另行评估，不与 Q3 半径题重复。"
+      }
+    }
+  }
+}

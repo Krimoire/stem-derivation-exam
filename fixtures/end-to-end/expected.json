@@ -1,0 +1,258 @@
+{
+  "description": "由实际运行 merge_pack -> verify_pack -> coverage_plan --review 的仓库内输出固定的预期值，仅供回归比较，不构成数学正确性证明。",
+  "inputs": {
+    "questions": "fixtures/end-to-end/questions.json",
+    "solutions": "fixtures/end-to-end/solutions.json",
+    "plan": "fixtures/end-to-end/plan.json",
+    "review": "fixtures/end-to-end/review.json",
+    "source_material": "fixtures/source-material/particle-acceleration.md"
+  },
+  "pipeline": ["merge_pack", "verify_pack", "coverage_plan --review"],
+  "merge": {
+    "valid": true,
+    "candidate_count": 4
+  },
+  "verify": {
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "summary": {
+      "candidate_count": 4,
+      "task_types": [
+        "condition_change",
+        "cross_chapter",
+        "derive"
+      ],
+      "family_count": 4,
+      "claimed_coverage": {
+        "judgments": [
+          "J1",
+          "J2",
+          "J3",
+          "J4"
+        ],
+        "nodes": [
+          "kinetic",
+          "period",
+          "radius",
+          "speed",
+          "work"
+        ],
+        "edges": [
+          "kinetic-to-speed",
+          "radius-to-period",
+          "speed-to-radius",
+          "work-to-kinetic"
+        ],
+        "operations": [
+          "compose",
+          "derive",
+          "replace_subchain"
+        ],
+        "families": [
+          "energy-to-speed",
+          "initial-energy-replacement",
+          "period-invariance",
+          "speed-to-radius"
+        ],
+        "chapters": [
+          "电场→磁场"
+        ]
+      },
+      "unclaimed": [],
+      "mathematical_verification": "not_checked",
+      "duplicate_families": {}
+    }
+  },
+  "coverage": {
+    "mode": "reviewed",
+    "covered": {
+      "judgments": [
+        "J1",
+        "J2",
+        "J3"
+      ],
+      "nodes": [
+        "kinetic",
+        "radius",
+        "speed",
+        "work"
+      ],
+      "edges": [
+        "kinetic-to-speed",
+        "speed-to-radius",
+        "work-to-kinetic"
+      ],
+      "operations": [
+        "compose",
+        "derive",
+        "replace_subchain"
+      ],
+      "families": [
+        "energy-to-speed",
+        "initial-energy-replacement",
+        "speed-to-radius"
+      ],
+      "chapters": [
+        "电场→磁场"
+      ]
+    },
+    "missing": {
+      "judgments": [
+        {
+          "id": "J4",
+          "priority": 4,
+          "label": "由半径与周期关系推得 T=2πm/(qB)，识别周期与速度、电势差无关"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "period",
+          "priority": 3,
+          "label": "周期"
+        }
+      ],
+      "edges": [
+        {
+          "id": "radius-to-period",
+          "priority": 3
+        }
+      ],
+      "operations": [],
+      "families": [
+        {
+          "id": "period-invariance",
+          "priority": 3
+        }
+      ],
+      "chapters": []
+    },
+    "suggested_task_slots": [
+      {
+        "task_type": "invariance",
+        "operation": "invariance",
+        "priority": 4,
+        "requires": {
+          "judgments": [
+            "J4"
+          ]
+        }
+      },
+      {
+        "task_type": "cross_chapter",
+        "priority": 2,
+        "repair_task_id": "Q4",
+        "repair_scope": [
+          "dependency",
+          "coverage_delta",
+          "task_type"
+        ],
+        "reason": "周期结果 T=2πm/(qB) 与解答正确，但速度在 R/v 中约去，电场加速不是周期结论的必要输入。退回的是“电场→磁场”跨章依赖声明，不否定粒子经历电场加速和磁场偏转，也不否定其他跨章关联（如 Q3 的半径依赖）；需改记为不变量题并重报覆盖后再审。",
+        "requires": {
+          "judgments": [
+            "J4"
+          ]
+        }
+      }
+    ],
+    "notes": [
+      "退回题 Q4 仅不计其电场→磁场跨章依赖声明与正式覆盖，不否定其他关联；缺口由 missing、suggested_task_slots 与 quality.gaps 共同报告。"
+    ]
+  },
+  "quality": {
+    "status": "reviewed",
+    "hard": {
+      "correct": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "target": 1,
+        "status": "pass"
+      },
+      "supported": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "target": 1,
+        "status": "pass"
+      },
+      "solvable": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0,
+        "target": 1,
+        "status": "pass"
+      },
+      "dependency": {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5,
+        "target": 1,
+        "status": "miss"
+      }
+    },
+    "goals": {
+      "core_coverage": {
+        "numerator": 3,
+        "denominator": 4,
+        "value": 0.75,
+        "target": 0.9,
+        "status": "miss"
+      },
+      "variation": {
+        "numerator": 1,
+        "denominator": 3,
+        "value": 0.3333333333333333,
+        "target": 0.4,
+        "status": "miss"
+      },
+      "duplicate": {
+        "numerator": 0,
+        "denominator": 4,
+        "value": 0.0,
+        "target": 0.1,
+        "status": "pass"
+      }
+    },
+    "admitted": [
+      "Q1",
+      "Q2",
+      "Q3"
+    ],
+    "covered_core": [
+      "K1",
+      "K2",
+      "K3"
+    ],
+    "missing_core": [
+      "K4"
+    ],
+    "gaps": {
+      "dependency": {
+        "cause": "两道声称跨章的候选中，Q3 的速度进入半径关系真实承重；Q4 的周期在 R/v 中约去速度，电场加速不是周期结论的输入。退回的是 Q4 的电场→磁场跨章依赖声明，不否定粒子经历电场与磁场或其他关联（如半径）。",
+        "supplement": "将 Q4 改记为不变量题并撤销其电场→磁场跨章承重声明；其他跨章判断另行评估，不与 Q3 半径题重复。"
+      },
+      "core_coverage": {
+        "cause": "Q4 被审核退回，其声明的 J4 不能计入正式覆盖，因此 K4 未被覆盖；K1、K2、K3 已由 Q1-Q3 覆盖。",
+        "supplement": "将 Q4 改记为考查周期不变量的题目并通过审核后覆盖 K4。"
+      },
+      "variation": {
+        "cause": "三题有效题 Q1-Q3 中只有 Q2 是条件变式，有效变式占比 1/3 低于 0.4 目标。",
+        "supplement": "补充一道改变上游条件或子链并带来新推理义务的变式题，并给出完整恢复条件。"
+      }
+    }
+  },
+  "rejected_case": {
+    "task_id": "Q4",
+    "decision": "revise",
+    "admitted": false,
+    "credited_judgments": [],
+    "missing_declared": {
+      "judgments": ["J4"],
+      "nodes": ["period"],
+      "edges": ["radius-to-period"],
+      "families": ["period-invariance"]
+    },
+    "repair_suggested": true
+  }
+}

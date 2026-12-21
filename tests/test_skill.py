@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -191,6 +192,85 @@ class SkillTests(unittest.TestCase):
             self.assertTrue(any('source_material' in e for e in errors('missing.txt')))
             (Path(directory) / 'local.txt').write_text('lesson', encoding='utf-8')
             self.assertFalse(any('source_material' in e for e in errors('local.txt')))
+
+    def test_end_to_end_fixture_pipeline(self):
+        expected = json.loads((ROOT / "fixtures/end-to-end/expected.json").read_text(encoding="utf-8"))
+        inputs = expected["inputs"]
+
+        def rel(path: Path, cwd: Path) -> str:
+            return os.path.relpath(path, cwd)
+
+        for label in ("repo-root", "external-cwd"):
+            with self.subTest(cwd=label), tempfile.TemporaryDirectory() as directory:
+                cwd = ROOT if label == "repo-root" else Path(directory)
+                pack_path = Path(directory) / "pack.json"
+
+                def command(script_name: str, *args: str) -> subprocess.CompletedProcess[str]:
+                    return subprocess.run(
+                        [sys.executable, rel(ROOT / "scripts" / script_name, cwd), *args],
+                        cwd=cwd, text=True, capture_output=True, check=False,
+                    )
+
+                merged = command(
+                    "merge_pack.py",
+                    rel(ROOT / inputs["questions"], cwd),
+                    rel(ROOT / inputs["solutions"], cwd),
+                    rel(pack_path, cwd),
+                )
+                self.assertEqual(merged.returncode, 0, merged.stderr + merged.stdout)
+                merged_report = json.loads(merged.stdout)
+                self.assertTrue(merged_report["valid"])
+                self.assertEqual(merged_report["count"], expected["merge"]["candidate_count"])
+                pack = json.loads(pack_path.read_text(encoding="utf-8"))
+                self.assertEqual(pack["source_material"], inputs["source_material"])
+                self.assertFalse(pack["allow_extensions"])
+
+                verified = command("verify_pack.py", rel(pack_path, cwd))
+                self.assertEqual(verified.returncode, 0, verified.stderr + verified.stdout)
+                self.assertEqual(json.loads(verified.stdout), expected["verify"])
+
+                planned = command(
+                    "coverage_plan.py",
+                    rel(ROOT / inputs["plan"], cwd),
+                    rel(pack_path, cwd),
+                    "--review",
+                    rel(ROOT / inputs["review"], cwd),
+                )
+                self.assertEqual(planned.returncode, 0, planned.stderr + planned.stdout)
+                report = json.loads(planned.stdout)
+                for key in ("mode", "covered", "missing", "suggested_task_slots", "notes"):
+                    self.assertEqual(report[key], expected["coverage"][key], key)
+                self.assertEqual(report["quality"], expected["quality"])
+
+                rejected = expected["rejected_case"]
+                task_id = rejected["task_id"]
+                self.assertNotIn(task_id, report["quality"]["admitted"])
+                for judgment in rejected["credited_judgments"]:
+                    self.assertNotIn(judgment, report["covered"]["judgments"])
+                for key, ids in rejected["missing_declared"].items():
+                    missing_ids = [
+                        item["id"] if isinstance(item, dict) else item
+                        for item in report["missing"][key]
+                    ]
+                    for missing_id in ids:
+                        self.assertIn(missing_id, missing_ids)
+                missed_metrics = {
+                    metric
+                    for section in ("hard", "goals")
+                    for metric, row in report["quality"][section].items()
+                    if row["status"] == "miss"
+                }
+                self.assertEqual(set(report["quality"]["gaps"]), missed_metrics)
+                self.assertTrue(missed_metrics)
+                for note in report["quality"]["gaps"].values():
+                    self.assertTrue(note["cause"].strip())
+                    self.assertTrue(note["supplement"].strip())
+                repairs = [
+                    slot for slot in report["suggested_task_slots"]
+                    if slot.get("repair_task_id") == task_id
+                ]
+                self.assertEqual(len(repairs), 1 if rejected["repair_suggested"] else 0)
+
     def test_graph_fixture_validates(self) -> None:
         result = run(str(SCRIPTS / "chain_ops.py"), "validate", str(GRAPH))
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)

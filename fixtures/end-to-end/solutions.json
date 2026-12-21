@@ -1,0 +1,284 @@
+{
+  "source_material": "fixtures/source-material/particle-acceleration.md",
+  "inventory": {
+    "J1": "由电场做功与动能定理推出静止加速后的速度 v=sqrt(2qU/m)",
+    "J2": "有初动能时先求 K1=K0+qU 再求 v，不能直接相加初速度与加速所得速度",
+    "J3": "电场加速所得速度进入磁场半径关系 R=mv/(qB) 的真实跨章依赖（删去电场输入无法求 R）",
+    "J4": "由 R=mv/(qB) 与 T=2πR/v 推得 T=2πm/(qB)，识别周期与速度、电势差无关"
+  },
+  "gaps": [],
+  "solutions": [
+    {
+      "task_id": "Q1",
+      "status": "draft",
+      "task_type": "derive",
+      "graph_scope": ["charge", "mass", "voltage", "work", "kinetic", "speed"],
+      "knowns": ["q>0", "m>0", "U>0", "v0=0"],
+      "targets": ["v"],
+      "expected_operations": ["derive"],
+      "constraints": ["经典力学", "粒子从静止出发", "忽略重力和相对论效应"],
+      "information_status": "determined",
+      "candidate_solution": "电场做功 W=qU。由动能定理，粒子从静止出发时 K1-0=W，故 K1=1/2 m v^2=qU，解得 v=sqrt(2qU/m)。其中 q>0、U>0、m>0 保证根号内非负。",
+      "scoring_points": [
+        "写出电场做功 W=qU",
+        "由动能定理得到 K1=W",
+        "代入 K1=1/2 m v^2 并解出 v=sqrt(2qU/m)"
+      ],
+      "accepted_solution_paths": [
+        "直接由动能定理 W=qU=1/2 m v^2 解出 v",
+        "先求 K1 再由 K1=1/2 m v^2 求 v"
+      ],
+      "support_level": "derivable",
+      "support_evidence": [
+        {
+          "evidence_id": "E1",
+          "source": "fixtures/source-material/particle-acceleration.md#电场做功与动能",
+          "support_level": "explicit",
+          "role": "电场做功关系",
+          "claim": "原文给出 W=qU"
+        },
+        {
+          "evidence_id": "E2",
+          "source": "fixtures/source-material/particle-acceleration.md#电场做功与动能",
+          "support_level": "explicit",
+          "role": "动能定理与动能定义",
+          "claim": "原文给出 K1-K0=qU、K0=1/2 m v0^2、K1=1/2 m v^2"
+        },
+        {
+          "evidence_id": "E3",
+          "source": "fixtures/source-material/particle-acceleration.md#电场做功与动能",
+          "support_level": "explicit",
+          "role": "静止出发条件",
+          "claim": "原文写明若粒子从静止出发则 v0=0"
+        }
+      ],
+      "judgment_support": {
+        "J1": {
+          "support_level": "derivable",
+          "evidence": ["E1", "E2", "E3"],
+          "claim": "由 W=qU、K1=1/2 m v^2 与 v0=0 推出 v=sqrt(2qU/m)"
+        }
+      },
+      "coverage_delta": {
+        "judgments": ["J1"],
+        "nodes": ["work", "kinetic", "speed"],
+        "edges": ["work-to-kinetic", "kinetic-to-speed"],
+        "operations": ["derive"],
+        "families": ["energy-to-speed"],
+        "chapters": []
+      }
+    },
+    {
+      "task_id": "Q2",
+      "status": "draft",
+      "task_type": "condition_change",
+      "graph_scope": ["charge", "mass", "work", "kinetic", "speed"],
+      "knowns": ["q>0", "m>0", "K0>0", "U>0"],
+      "targets": ["v"],
+      "expected_operations": ["replace_subchain", "derive"],
+      "constraints": ["经典力学", "初动能 K0>0", "电势差 U>0", "粒子沿电场方向进入加速电场", "忽略重力和相对论效应"],
+      "information_status": "determined",
+      "candidate_solution": "电场做功仍为 W=qU。粒子有非零初动能 K0 时，动能关系为 K1-K0=W，故末动能 K1=K0+qU。再由 K1=1/2 m v^2 得 v=sqrt(2(K0+qU)/m)。这里先合成末动能再求速度，不能把初速度与电场单独产生的速度直接相加。当 K0=0 时退回 v=sqrt(2qU/m)。",
+      "scoring_points": [
+        "写出 W=qU",
+        "由 K1-K0=W 得 K1=K0+qU",
+        "由 K1=1/2 m v^2 解出 v=sqrt(2(K0+qU)/m)",
+        "指出 K0=0 时恢复静止出发链"
+      ],
+      "accepted_solution_paths": [
+        "先求 K1=K0+qU 再求 v",
+        "直接用 K1-K0=qU 与 K1=1/2 m v^2 联立解 v"
+      ],
+      "support_level": "derivable",
+      "support_evidence": [
+        {
+          "evidence_id": "E1",
+          "source": "fixtures/source-material/particle-acceleration.md#电场做功与动能",
+          "support_level": "explicit",
+          "role": "电场做功关系",
+          "claim": "原文给出 W=qU"
+        },
+        {
+          "evidence_id": "E2",
+          "source": "fixtures/source-material/particle-acceleration.md#电场做功与动能",
+          "support_level": "explicit",
+          "role": "动能变化关系",
+          "claim": "原文给出 K1-K0=qU"
+        },
+        {
+          "evidence_id": "E3",
+          "source": "fixtures/source-material/particle-acceleration.md#电场做功与动能",
+          "support_level": "explicit",
+          "role": "动能定义",
+          "claim": "原文给出 K0=1/2 m v0^2 与 K1=1/2 m v^2"
+        },
+        {
+          "evidence_id": "E4",
+          "source": "fixtures/source-material/particle-acceleration.md#电场做功与动能",
+          "support_level": "explicit",
+          "role": "非零初速度处理要求",
+          "claim": "原文写明若题目给出非零初速度，不能把初速度和电场产生的速度直接相加，必须先处理动能"
+        }
+      ],
+      "judgment_support": {
+        "J1": {
+          "support_level": "derivable",
+          "evidence": ["E1", "E2", "E3"],
+          "claim": "由 W=qU、K1-K0=qU 与 K1=1/2 m v^2 得到 v=sqrt(2qU/m) 的静止极限关系"
+        },
+        "J2": {
+          "support_level": "derivable",
+          "evidence": ["E1", "E2", "E3", "E4"],
+          "claim": "先由 K1=K0+qU 合成末动能，再由 K1=1/2 m v^2 求 v，不能把初速度与加速所得速度直接相加"
+        }
+      },
+      "coverage_delta": {
+        "judgments": ["J1", "J2"],
+        "nodes": ["kinetic", "speed"],
+        "edges": ["kinetic-to-speed"],
+        "operations": ["derive", "replace_subchain"],
+        "families": ["initial-energy-replacement"],
+        "chapters": []
+      },
+      "target_subgraph": ["kinetic", "speed"],
+      "new_obligations": [
+        "先由 K1=K0+qU 合成末动能，再由 K1=1/2 m v^2 求速度，不能把初速度与加速所得速度直接相加"
+      ],
+      "recovery_condition": "当 K0=0 时 K1=W，恢复静止出发链 K1=W -> v=sqrt(2W/m)"
+    },
+    {
+      "task_id": "Q3",
+      "status": "draft",
+      "task_type": "cross_chapter",
+      "graph_scope": ["charge", "mass", "voltage", "field", "work", "kinetic", "speed", "radius"],
+      "knowns": ["q>0", "m>0", "U>0", "B>0", "v0=0"],
+      "targets": ["R"],
+      "expected_operations": ["derive", "compose"],
+      "constraints": ["带正电粒子", "从静止出发", "入射速度方向与磁场方向垂直", "忽略重力和相对论效应"],
+      "information_status": "determined",
+      "candidate_solution": "电场加速阶段：W=qU，由动能定理 K1-0=W，速度满足 K1=1/2 m v^2，故 v=sqrt(2qU/m)。磁场偏转阶段：洛伦兹力提供向心力 qvB=mv^2/R，得 R=mv/(qB)。把 v 代入得 R=m/(qB)*sqrt(2qU/m)=sqrt(2mU/q)/B。因 q>0、m>0、U>0、B>0，结果有定义。",
+      "scoring_points": [
+        "由 W=qU 与 K1=1/2 m v^2 求 v=sqrt(2qU/m)",
+        "写出洛伦兹力提供向心力的半径关系 R=mv/(qB)",
+        "把电场所得速度代入半径关系得到 R=sqrt(2mU/q)/B"
+      ],
+      "accepted_solution_paths": [
+        "先由电场加速求 v，再代入 R=mv/(qB)",
+        "联立 qvB=mv^2/R 与 1/2 m v^2=qU 消去 v 求 R"
+      ],
+      "support_level": "derivable",
+      "support_evidence": [
+        {
+          "evidence_id": "E1",
+          "source": "fixtures/source-material/particle-acceleration.md#电场做功与动能",
+          "support_level": "explicit",
+          "role": "电场做功关系",
+          "claim": "原文给出 W=qU"
+        },
+        {
+          "evidence_id": "E2",
+          "source": "fixtures/source-material/particle-acceleration.md#电场做功与动能",
+          "support_level": "explicit",
+          "role": "动能定理与静止出发条件",
+          "claim": "原文给出 K1-K0=qU、K1=1/2 m v^2，并写明静止出发时 v0=0"
+        },
+        {
+          "evidence_id": "E3",
+          "source": "fixtures/source-material/particle-acceleration.md#磁场中的圆周运动",
+          "support_level": "explicit",
+          "role": "洛伦兹力与半径关系",
+          "claim": "原文给出 qvB=mv^2/R，因此 R=mv/(qB)"
+        },
+        {
+          "evidence_id": "E4",
+          "source": "fixtures/source-material/particle-acceleration.md#磁场中的圆周运动",
+          "support_level": "explicit",
+          "role": "磁场适用条件",
+          "claim": "原文限定粒子以速度 v 垂直进入匀强磁场（入射速度方向与磁场方向垂直），并忽略重力和其他力"
+        }
+      ],
+      "judgment_support": {
+        "J1": {
+          "support_level": "derivable",
+          "evidence": ["E1", "E2"],
+          "claim": "由电场做功和动能定理得到 v=sqrt(2qU/m)"
+        },
+        "J3": {
+          "support_level": "derivable",
+          "evidence": ["E1", "E2", "E3", "E4"],
+          "claim": "电场所得速度 v 进入磁场半径关系 R=mv/(qB)，联立得 R=sqrt(2mU/q)/B；删去任一上游关系都不能由 U、B、m、q 直接求 R"
+        }
+      },
+      "coverage_delta": {
+        "judgments": ["J1", "J3"],
+        "nodes": ["work", "kinetic", "speed", "radius"],
+        "edges": ["work-to-kinetic", "kinetic-to-speed", "speed-to-radius"],
+        "operations": ["derive", "compose"],
+        "families": ["speed-to-radius"],
+        "chapters": ["电场→磁场"]
+      },
+      "dependency_evidence": "电场章节输出速度 v 直接进入磁场章节半径关系 R=mv/(qB) 的 v 输入；删去电场加速链后题面没有给出速度 v，无法求半径 R；删去磁场半径关系则不能把速度转换为半径。周期 T 可由 R/v 约去速度，不能作为本例的承重跨章目标。"
+    },
+    {
+      "task_id": "Q4",
+      "status": "draft",
+      "task_type": "cross_chapter",
+      "graph_scope": ["charge", "mass", "voltage", "field", "speed", "radius", "period"],
+      "knowns": ["q>0", "m>0", "U>0", "B>0", "v0=0"],
+      "targets": ["T"],
+      "expected_operations": ["derive", "compose"],
+      "constraints": ["带正电粒子", "从静止出发", "入射速度方向与磁场方向垂直", "忽略重力和相对论效应"],
+      "information_status": "determined",
+      "candidate_solution": "电场加速给出 v=sqrt(2qU/m)。磁场中 qvB=mv^2/R，得 R=mv/(qB)。匀速圆周运动的周期 T=2πR/v，代入 R 得 T=2πm/(qB)。式中的速度 v 已经约去，因此 T 只由 m、q、B 决定，与速度 v 和加速电势差 U 无关。",
+      "scoring_points": [
+        "写出洛伦兹力提供向心力的半径关系 R=mv/(qB)",
+        "由 T=2πR/v 代入得 T=2πm/(qB)",
+        "由 T=2πm/(qB) 判断周期与电势差 U 无关"
+      ],
+      "accepted_solution_paths": [
+        "先求半径再代入周期公式并约去速度",
+        "直接由 qvB=mv^2/R 与 T=2πR/v 消去 v"
+      ],
+      "support_level": "explicit",
+      "support_evidence": [
+        {
+          "evidence_id": "E1",
+          "source": "fixtures/source-material/particle-acceleration.md#磁场中的圆周运动",
+          "support_level": "explicit",
+          "role": "洛伦兹力与半径关系",
+          "claim": "原文给出 qvB=mv^2/R 与 R=mv/(qB)"
+        },
+        {
+          "evidence_id": "E2",
+          "source": "fixtures/source-material/particle-acceleration.md#磁场中的圆周运动",
+          "support_level": "explicit",
+          "role": "周期关系",
+          "claim": "原文给出 T=2πR/v 并代入得到 T=2πm/(qB)"
+        },
+        {
+          "evidence_id": "E3",
+          "source": "fixtures/source-material/particle-acceleration.md#磁场中的圆周运动",
+          "support_level": "explicit",
+          "role": "周期与速度、电势差无关",
+          "claim": "原文写明周期与速度、电势差无关，半径仍然随速度改变"
+        }
+      ],
+      "judgment_support": {
+        "J4": {
+          "support_level": "explicit",
+          "evidence": ["E1", "E2", "E3"],
+          "claim": "原文给出 T=2πm/(qB) 并写明周期与速度、电势差无关"
+        }
+      },
+      "coverage_delta": {
+        "judgments": ["J4"],
+        "nodes": ["period"],
+        "edges": ["radius-to-period"],
+        "operations": ["derive", "compose"],
+        "families": ["period-invariance"],
+        "chapters": ["电场→磁场"]
+      },
+      "dependency_evidence": "候选声称“电场→磁场”的依赖路径为电场加速输出速度 v 进入半径 R=mv/(qB)，再经 T=2πR/v 得到周期；但代入后 v 在 R/v 中约去，删去电场加速链仍可直接由 T=2πm/(qB) 求 T。审核只退回该“电场→磁场”依赖计入跨章承重覆盖，不否定粒子确实经历电场加速与磁场偏转，也不否定其他跨章关联（如半径依赖）。"
+    }
+  ]
+}
