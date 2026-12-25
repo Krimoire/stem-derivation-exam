@@ -1,14 +1,5 @@
 # AGENTS.md
 
-## 安装
-
-本仓库即 skill 目录，入口 `SKILL.md`；须完整保留全部文件，目录名 `stem-derivation-exam`。按 harness 安装到用户级 skill 根：
-
-- oh-my-pi：`~/.omp/agent/skills/stem-derivation-exam`
-- dsh：`~/.dsh/skills/stem-derivation-exam`
-- Codex：`~/.agents/skills/stem-derivation-exam`
-- Claude Code：`~/.claude/skills/stem-derivation-exam`
-
 ## 使用示例
 
 ```text
