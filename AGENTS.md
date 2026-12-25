@@ -9,8 +9,6 @@
 - Codex：`~/.agents/skills/stem-derivation-exam`
 - Claude Code：`~/.claude/skills/stem-derivation-exam`
 
-一键命令见 [README 安装](README.md#安装)。
-
 ## 使用示例
 
 ```text

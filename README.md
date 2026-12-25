@@ -8,23 +8,6 @@
 >
 > 盖题目非为求量，实为试炼思维之场：学生须亲自推理，由反馈见基础之阙，辨其误解而正之，所思所学乃渐坚实。故曰：使思维于题目与实践中反复磨砺，乃成学之捷径。作者本此志，与 GPT-6.3-Astra 共研此 skill，参校诸家出题之法，以 DeepSeek-V4.1-Flash-1214 屡试屡改，期使出题质优而费省，能示原理之适用、推理之链与边界，而不徒易数套式；且可移用于数理诸科。
 
-## 安装
-
-本仓库本身就是一个 skill 目录，安装时保留全部文件，目录名用 `stem-derivation-exam`。任选所用 harness 的一键安装命令：
-
-| Harness | 一键安装 |
-| --- | --- |
-| oh-my-pi | `git clone --depth 1 https://github.com/Krimoire/stem-derivation-exam.git ~/.omp/agent/skills/stem-derivation-exam` |
-| dsh | `git clone --depth 1 https://github.com/Krimoire/stem-derivation-exam.git ~/.dsh/skills/stem-derivation-exam` |
-| Codex | `git clone --depth 1 https://github.com/Krimoire/stem-derivation-exam.git ~/.agents/skills/stem-derivation-exam` |
-| Claude Code | `git clone --depth 1 https://github.com/Krimoire/stem-derivation-exam.git ~/.claude/skills/stem-derivation-exam` |
-
-其他支持 Agent Skills 的 harness 可装到 `~/.agents/skills/stem-derivation-exam`。更新已安装副本：
-
-```bash
-git -C <技能目录> pull --ff-only
-```
-
 ## 核心理念与能力
 
 **适用范围**：本 skill 专为数理学科设计，侧重原理推演、变式训练与知识点融合，供自学时配合教材做习题补充；它不替代基础课程与教材。
