@@ -117,7 +117,7 @@ python3 -B -m unittest discover -s tests -p test_skill.py
 ```text
 .
 ├── README.md                      # 使用说明、流程与样例
-├── AGENTS.md                      # 安装与维护流程
+├── AGENTS.md                      # 使用示例与维护流程
 ├── SKILL.md                       # 出题主规范
 ├── LICENSE
 ├── references/
